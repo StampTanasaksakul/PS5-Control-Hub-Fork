@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## v0.26: la combinación también apaga el DualSense
+
+- **Mantener Create + Options para volver al volante ahora también apaga el DualSense**, esté o no activado *Cambiar solo…*. Ya no hace falta mantener el botón PS del DualSense 10 segundos. Si Control Hub no conoce el DualSense (estaba prendido antes de que arrancara), una notificación dice que lo apagues a mano una vez; después ya lo conoce.
+
 ## v0.25: combinación para cambiar en el volante
 
 - **Mantené Create (Share) + Options en el volante o mando 1 segundo** para cambiar entre Control Hub y tu DualSense real, para los dos lados. Funciona con o sin el ajuste de cambio automático, y esos dos botones no le llegan al juego mientras están los dos apretados (uno solo funciona como siempre).

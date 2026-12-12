@@ -2,6 +2,10 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## v0.26: the switch combo turns the DualSense off too
+
+- **Holding Create + Options to go back to the wheel now also turns the DualSense off**, whether or not *Switch … by itself* is ticked. No more holding the DualSense's PS button for 10 seconds. If Control Hub doesn't know the DualSense (it was on before Control Hub started), a notification says to turn it off by hand once; after that it's known.
+
 ## v0.25: switch combo on the wheel
 
 - **Hold Create (Share) + Options on the wheel or controller for 1 second** to switch between Control Hub and your real DualSense, both ways. It works whether or not the automatic switch setting is on, and the two buttons aren't passed to the game while both are held (one alone works as usual).

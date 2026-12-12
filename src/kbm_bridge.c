@@ -55,7 +55,7 @@
 #ifndef KBM_DIAG_ONLY
 #define KBM_DIAG_ONLY 0
 #endif
-#define KBM_VERSION "0.25"
+#define KBM_VERSION "0.26"
 
 extern void ghostpad_status_log(const char *fmt, ...);
 #define KLOG(...) ghostpad_status_log("[KBM] " __VA_ARGS__)
@@ -2213,6 +2213,7 @@ static int g_dev_lines_logged, g_ds_noid_logged;
 static int g_auto_paused, g_auto_rest_seen;
 static uint64_t g_auto_paused_ns;
 static KbmCombo g_combo;      /* v0.25: Create + Options held 1 s on the wheel / controller */
+static uint64_t g_force_dsoff_until;   /* v0.26: the combo turns the DualSense off even without the setting */
 
 /* Called every frame, active or paused. */
 static void switch_combo_locked(void) {
@@ -2227,7 +2228,8 @@ static void switch_combo_locked(void) {
         g_auto_paused = 0;
         kbm_ds_forget_done(&g_ds);
         set_paused_locked(0, "wheel/controller combo");
-        g_pause_notify = g_cfg.ds_auto_off ? 3 : 5;
+        g_force_dsoff_until = mono_ns() + 10000000000ull;   /* asked for explicitly: turn the DualSense off */
+        g_pause_notify = 3;
     }
 }
 
@@ -2291,10 +2293,22 @@ static void ds_scan_msgbuf(void) {
 /* Once a second: a wheel or controller is in use, the virtual DualSense is up and the
  * setting is on -> ask for the next real controller to be turned off. */
 static void ds_check_locked(void) {
-    if (KBM_DIAG_ONLY || !g_cfg.ds_auto_off || !g_rt.vda || g_rt.paused) return;
+    int forced = g_force_dsoff_until && mono_ns() < g_force_dsoff_until;
+    if (g_force_dsoff_until && !forced) {
+        g_force_dsoff_until = 0;
+        KLOG("DEV combo: DualSense not turned off within 10 s\n");
+    }
+    if (KBM_DIAG_ONLY || (!g_cfg.ds_auto_off && !forced) || !g_rt.vda || g_rt.paused) return;
     if (!g_rt.wheel && !g_pad.connected) return;
     if (g_dsoff_req || g_dsoff_busy) return;
     uint64_t id = kbm_ds_pick(&g_ds);
+    if (id) g_force_dsoff_until = 0;
+    if (!id && forced) {
+        g_force_dsoff_until = 0;
+        KLOG("DEV combo: no real controller known to turn off\n");
+        g_pause_notify = 5;            /* "turn the DualSense off if the game doesn't respond" */
+        return;
+    }
     if (!id) {
         if (!g_ds_noid_logged) {
             g_ds_noid_logged = 1;
