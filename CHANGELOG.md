@@ -2,6 +2,13 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## v0.25: switch combo on the wheel
+
+- **Hold Create (Share) + Options on the wheel or controller for 1 second** to switch between Control Hub and your real DualSense, both ways. It works whether or not the automatic switch setting is on, and the two buttons aren't passed to the game while both are held (one alone works as usual).
+  - Control Hub playing → it pauses (like F6); turn the DualSense on with its PS button and play.
+  - Paused → Control Hub comes back. With *Switch … by itself* on, it also turns the DualSense off; without it, turn the DualSense off yourself if the game doesn't respond.
+- PC tests of the combo timing. **Not tested on console yet.**
+
 ## v0.24: switch between the wheel and the DualSense without a keyboard
 
 - The General setting is now ***Switch between the wheel or controller and my DualSense by itself*** (still a test, off by default). It works both ways:

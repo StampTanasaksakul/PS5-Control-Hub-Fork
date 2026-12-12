@@ -47,3 +47,12 @@ int kbm_dev_is_real_added(const KbmDevEvent *e);
  * trigger pressed past half. Steering alone (or a twitch) doesn't count. */
 int kbm_pad_deliberate(uint32_t buttons, uint8_t l2, uint8_t r2);
 int kbm_pad_at_rest(uint32_t buttons, uint8_t l2, uint8_t r2);
+
+/* v0.25 switch combo on the wheel / controller: hold Create (Share) + Options for 1 s to
+ * switch between Control Hub and the real DualSense. Fires once per hold. */
+#define KBM_SWITCH_COMBO_NS 1000000000ull
+typedef struct { uint64_t since; int fired; } KbmCombo;
+/* Returns 1 on the frame the combo fires. */
+int kbm_combo_step(KbmCombo *c, uint32_t buttons, uint64_t now_ns);
+/* 1 while both combo buttons are held (they're kept from the game then). */
+int kbm_combo_held(uint32_t buttons);

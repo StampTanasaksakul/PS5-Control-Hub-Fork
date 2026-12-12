@@ -55,7 +55,7 @@
 #ifndef KBM_DIAG_ONLY
 #define KBM_DIAG_ONLY 0
 #endif
-#define KBM_VERSION "0.24"
+#define KBM_VERSION "0.25"
 
 extern void ghostpad_status_log(const char *fmt, ...);
 #define KLOG(...) ghostpad_status_log("[KBM] " __VA_ARGS__)
@@ -512,6 +512,7 @@ static int api_set_autostart(void *u, int on, char *msg, size_t n) {
 
 static void ds_check_locked(void);   /* real DualSense off, below */
 static void ds_auto_resume_locked(void);
+static void switch_combo_locked(void);
 
 /* ---------------------------------------------------------------- GTA VI */
 /* The game tells on foot / in a vehicle (read only, see kbm_gta6.c); the layer follows.
@@ -573,6 +574,7 @@ static void *inject_thread(void *unused) {
             if (g_rt.paused) {                    /* keep GTA VI raw aim off while the real DualSense plays */
                 pthread_mutex_lock(&g_lock);
                 int is_gta6 = !strcmp(g_rt.title, GTA6_TITLE_ID), hooks = g_cfg.game_hooks;
+                switch_combo_locked();            /* v0.25: Create + Options held */
                 ds_auto_resume_locked();          /* v0.24: wheel pressed -> back from the DualSense */
                 pthread_mutex_unlock(&g_lock);
                 gta6_poll(mono_ns(), is_gta6, hooks);
@@ -596,7 +598,9 @@ static void *inject_thread(void *unused) {
         pthread_mutex_lock(&g_lock);
         kbm_frame(&g_engine, now, &f);
         if (g_raw_active) { f.rx = 128; f.ry = 128; }   /* GTA VI raw aim turns the camera: no mouse stick */
+        switch_combo_locked();                   /* v0.25: Create + Options held 1 s switches */
         kbm_pad_merge(&f, &g_pad);               /* Xbox controller on top of keyboard/mouse */
+        if (kbm_combo_held(g_pad.buttons)) f.buttons &= ~(KBM_BTN_CREATE | KBM_BTN_OPTIONS);   /* not for the game */
         if (g_rt.wheel) {                        /* WHEEL line: what the game got while a wheel is connected */
             if (!g_wdiag.frames) g_wdiag.lx_min = g_wdiag.lx_max = f.lx;
             else { if (f.lx < g_wdiag.lx_min) g_wdiag.lx_min = f.lx; if (f.lx > g_wdiag.lx_max) g_wdiag.lx_max = f.lx; }
@@ -2078,6 +2082,12 @@ static void *watch_thread(void *unused) {
             if (on == 2)
                 NOTIFY("%s", kbm_tr("Control Hub: volviste al DualSense, volante en pausa. Toca un boton del volante o el acelerador para volver",
                                     "Control Hub: back to your DualSense, wheel paused. Press a wheel button or the gas to switch back"));
+            else if (on == 4)
+                NOTIFY("%s", kbm_tr("Control Hub en pausa: usa tu DualSense (prendelo con su boton PS). Create + Options 1 s en el volante para volver",
+                                    "Control Hub paused: use your DualSense (turn it on with its PS button). Hold Create + Options 1 s on the wheel to come back"));
+            else if (on == 5)
+                NOTIFY("%s", kbm_tr("Control Hub: de vuelta al volante (apaga el DualSense si el juego no responde)",
+                                    "Control Hub: back to the wheel (turn the DualSense off if the game doesn't respond)"));
             else if (on == 3)
                 NOTIFY("%s", kbm_tr("Control Hub: de vuelta al volante, apagando el DualSense",
                                     "Control Hub: back to the wheel, turning the DualSense off"));
@@ -2202,6 +2212,24 @@ static int g_dev_lines_logged, g_ds_noid_logged;
  * playing -> pause (like F6). A deliberate wheel/controller press brings Control Hub back. */
 static int g_auto_paused, g_auto_rest_seen;
 static uint64_t g_auto_paused_ns;
+static KbmCombo g_combo;      /* v0.25: Create + Options held 1 s on the wheel / controller */
+
+/* Called every frame, active or paused. */
+static void switch_combo_locked(void) {
+    if (KBM_DIAG_ONLY || (!g_rt.wheel && !g_pad.connected)) { g_combo.since = 0; return; }
+    if (!kbm_combo_step(&g_combo, g_pad.buttons, mono_ns())) return;
+    if (!g_rt.paused) {
+        set_paused_locked(1, "wheel/controller combo");
+        g_auto_paused = g_cfg.ds_auto_off;      /* with the switch setting, a press brings it back */
+        g_auto_rest_seen = 0; g_auto_paused_ns = mono_ns();
+        g_pause_notify = 4;
+    } else {
+        g_auto_paused = 0;
+        kbm_ds_forget_done(&g_ds);
+        set_paused_locked(0, "wheel/controller combo");
+        g_pause_notify = g_cfg.ds_auto_off ? 3 : 5;
+    }
+}
 
 static void ds_line_locked(const char *line, const char *src) {
     if (!strstr(line, "DEVICE_")) return;
@@ -2284,6 +2312,7 @@ static void ds_auto_resume_locked(void) {
     if (!g_rt.paused) { g_auto_paused = 0; return; }       /* resumed some other way (F6, page) */
     if (!g_cfg.ds_auto_off || (!g_rt.wheel && !g_pad.connected)) return;
     if (mono_ns() - g_auto_paused_ns < 1500000000ull) return;   /* hands still on the wheel */
+    if (g_pad.buttons & (KBM_BTN_CREATE | KBM_BTN_OPTIONS)) return;   /* maybe the switch combo: leave it to that */
     if (kbm_pad_at_rest(g_pad.buttons, g_pad.l2, g_pad.r2)) { g_auto_rest_seen = 1; return; }
     if (!g_auto_rest_seen || !kbm_pad_deliberate(g_pad.buttons, g_pad.l2, g_pad.r2)) return;
     g_auto_paused = 0;

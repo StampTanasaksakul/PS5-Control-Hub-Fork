@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## v0.25: combinación para cambiar en el volante
+
+- **Mantené Create (Share) + Options en el volante o mando 1 segundo** para cambiar entre Control Hub y tu DualSense real, para los dos lados. Funciona con o sin el ajuste de cambio automático, y esos dos botones no le llegan al juego mientras están los dos apretados (uno solo funciona como siempre).
+  - Con Control Hub jugando → se pone en pausa (como F6); prendé el DualSense con su botón PS y jugá.
+  - En pausa → Control Hub vuelve. Con *Cambiar solo…* activado, además apaga el DualSense; sin él, apagalo vos si el juego no responde.
+- Pruebas en PC de los tiempos de la combinación. **Todavía sin probar en consola.**
+
 ## v0.24: cambiar entre el volante y el DualSense sin teclado
 
 - El ajuste de General ahora es ***Cambiar solo entre el volante o mando y mi DualSense*** (sigue en prueba, apagado por defecto). Funciona para los dos lados:

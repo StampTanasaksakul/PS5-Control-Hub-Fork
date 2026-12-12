@@ -988,6 +988,17 @@ static void test_ds_off(void) {
     assert(kbm_pad_at_rest(0, 10, 0) && !kbm_pad_deliberate(0, 10, 0));
     assert(!kbm_pad_deliberate(0, 100, 0) && kbm_pad_deliberate(0, 0, 200) && kbm_pad_deliberate(0x4000, 0, 0));
     assert(!kbm_pad_at_rest(0, 0, 90));
+    /* v0.25 switch combo: Create + Options held 1 s, once per hold */
+    KbmCombo cb; memset(&cb, 0, sizeof(cb));
+    const uint32_t both = KBM_BTN_CREATE | KBM_BTN_OPTIONS;
+    assert(!kbm_combo_step(&cb, KBM_BTN_OPTIONS, 1000) && !kbm_combo_held(KBM_BTN_OPTIONS));
+    assert(!kbm_combo_step(&cb, both, 2000) && kbm_combo_held(both | KBM_BTN_CROSS));
+    assert(!kbm_combo_step(&cb, both, 2000 + 900000000ull));
+    assert(kbm_combo_step(&cb, both, 2000 + 1000000000ull));
+    assert(!kbm_combo_step(&cb, both, 2000 + 3000000000ull));        /* still held: no repeat */
+    assert(!kbm_combo_step(&cb, 0, 5000000000ull));
+    assert(!kbm_combo_step(&cb, both, 6000000000ull) && kbm_combo_step(&cb, both, 7000000000ull));
+    assert(!kbm_combo_step(&cb, KBM_BTN_CREATE, 7100000000ull) && !kbm_combo_step(&cb, both, 7200000000ull));   /* let go of one: starts over */
 }
 
 /* issue #8: WebSocket pieces of the keyboard/mouse-from-a-PC server */

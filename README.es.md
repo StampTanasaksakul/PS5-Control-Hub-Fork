@@ -78,6 +78,7 @@ Sin juego abierto usa el perfil del menú de la PS5. Si el juego soporta teclado
 |---|---|
 | Windows | Botón PS |
 | F6 | Pausa: quita el DualSense virtual para que juegues con uno real. F6 de nuevo lo trae |
+| Create + Options (volante / mando), 1 s | Lo mismo que F6, sin teclado |
 | F7 | GTA VI: modo stick para minijuegos |
 | F8 | Activar a mano, o reconectar el teclado y el mouse |
 | F9 | Mouse como cursor ↔ como cámara |

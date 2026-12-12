@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "kbm_dsoff.h"
+#include "kbm_engine.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -82,3 +83,15 @@ int kbm_dev_is_real_added(const KbmDevEvent *e) {
 
 int kbm_pad_deliberate(uint32_t buttons, uint8_t l2, uint8_t r2) { return buttons != 0 || l2 > 128 || r2 > 128; }
 int kbm_pad_at_rest(uint32_t buttons, uint8_t l2, uint8_t r2) { return buttons == 0 && l2 < 40 && r2 < 40; }
+
+int kbm_combo_held(uint32_t buttons) {
+    return (buttons & (KBM_BTN_CREATE | KBM_BTN_OPTIONS)) == (KBM_BTN_CREATE | KBM_BTN_OPTIONS);
+}
+
+int kbm_combo_step(KbmCombo *c, uint32_t buttons, uint64_t now_ns) {
+    if (!kbm_combo_held(buttons)) { c->since = 0; c->fired = 0; return 0; }
+    if (!c->since) { c->since = now_ns ? now_ns : 1; return 0; }
+    if (c->fired || now_ns - c->since < KBM_SWITCH_COMBO_NS) return 0;
+    c->fired = 1;
+    return 1;
+}

@@ -78,6 +78,7 @@ With no game open it uses the PS5 menu profile. If the game supports keyboard an
 |---|---|
 | Windows | PS button |
 | F6 | Pause: removes the virtual DualSense so you can play with a real one. F6 again brings it back |
+| Create + Options (wheel / controller), held 1 s | The same as F6, without a keyboard |
 | F7 | GTA VI: stick mode for minigames |
 | F8 | Start by hand, or reconnect the keyboard and mouse |
 | F9 | Mouse as cursor ↔ as camera |
