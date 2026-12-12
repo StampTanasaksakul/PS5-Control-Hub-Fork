@@ -979,6 +979,15 @@ static void test_ds_off(void) {
     assert(!kbm_dev_parse_klog("DEVICE_ADDED without an id", &e));
     assert(!kbm_dev_parse_klog("something DeviceId:0x10", &e));
     assert(!kbm_dev_parse_klog(NULL, &e));
+    /* v0.24 automatic switch */
+    assert(kbm_dev_parse_klog("DEVICE_ADDED subType:1 capabilityBattery:1 DeviceId:0x10000002f", &e) && kbm_dev_is_real_added(&e));
+    assert(kbm_dev_parse_klog("DEVICE_ADDED subType:22 capabilityBattery:0 DeviceId:0x30000000a", &e) && !kbm_dev_is_real_added(&e));
+    assert(kbm_dev_parse_klog("DEVICE_REMOVED DeviceId:0x10000002f", &e) && !kbm_dev_is_real_added(&e));
+    kbm_ds_forget_done(&t);
+    assert(kbm_ds_pick(&t) == 0x10000002full);                      /* may be turned off again */
+    assert(kbm_pad_at_rest(0, 10, 0) && !kbm_pad_deliberate(0, 10, 0));
+    assert(!kbm_pad_deliberate(0, 100, 0) && kbm_pad_deliberate(0, 0, 200) && kbm_pad_deliberate(0x4000, 0, 0));
+    assert(!kbm_pad_at_rest(0, 0, 90));
 }
 
 /* issue #8: WebSocket pieces of the keyboard/mouse-from-a-PC server */

@@ -39,3 +39,11 @@ int kbm_ds_track(KbmDsTracker *t, const KbmDevEvent *e);
 uint64_t kbm_ds_pick(const KbmDsTracker *t);
 void kbm_ds_mark_done(KbmDsTracker *t, uint64_t id);
 int kbm_ds_is_done(const KbmDsTracker *t, uint64_t id);
+/* v0.24: the player went back to the wheel on purpose: controllers may be turned off again. */
+void kbm_ds_forget_done(KbmDsTracker *t);
+/* 1 if the event is a real controller (battery, not the virtual one) being added. */
+int kbm_dev_is_real_added(const KbmDevEvent *e);
+/* Wheel / controller input that means "I want to drive now": any button, or a pedal /
+ * trigger pressed past half. Steering alone (or a twitch) doesn't count. */
+int kbm_pad_deliberate(uint32_t buttons, uint8_t l2, uint8_t r2);
+int kbm_pad_at_rest(uint32_t buttons, uint8_t l2, uint8_t r2);

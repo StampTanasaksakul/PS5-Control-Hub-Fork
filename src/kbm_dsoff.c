@@ -73,3 +73,12 @@ void kbm_ds_mark_done(KbmDsTracker *t, uint64_t id) {
 }
 
 int kbm_ds_is_done(const KbmDsTracker *t, uint64_t id) { return find(t->done, t->n_done, id) >= 0; }
+
+void kbm_ds_forget_done(KbmDsTracker *t) { t->n_done = 0; }
+
+int kbm_dev_is_real_added(const KbmDevEvent *e) {
+    return e && e->event == KBM_DEV_ADDED && e->id && e->battery == 1 && e->subtype != 22;
+}
+
+int kbm_pad_deliberate(uint32_t buttons, uint8_t l2, uint8_t r2) { return buttons != 0 || l2 > 128 || r2 > 128; }
+int kbm_pad_at_rest(uint32_t buttons, uint8_t l2, uint8_t r2) { return buttons == 0 && l2 < 40 && r2 < 40; }

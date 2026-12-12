@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## v0.24: cambiar entre el volante y el DualSense sin teclado
+
+- El ajuste de General ahora es ***Cambiar solo entre el volante o mando y mi DualSense*** (sigue en prueba, apagado por defecto). Funciona para los dos lados:
+  - **Usás el volante (o mando):** Control Hub apaga tu DualSense, como en la v0.22.
+  - **Apretás el botón PS del DualSense:** se prende y Control Hub se pone en pausa solo (como F6), así el juego usa el DualSense. Sin teclado.
+  - **Apretás un botón del volante o el acelerador:** Control Hub vuelve y apaga el DualSense otra vez. Girar el volante solo no cuenta, y durante 1,5 s después del cambio el volante se ignora, para que no rebote.
+- Por qué no los dos a la vez: un juego de PS5 lee un solo control por jugador, y mientras el DualSense real está prendido es ese. Cambiar solo es lo que la PS5 permite.
+- Pruebas en PC de las reglas del cambio. **Todavía sin probar en consola.**
+
 ## v0.23: teclado y mouse desde una PC, por la red
 
 - **Jugá con el teclado y mouse de una PC, sin enchufar nada a la PS5.** Activá *Teclado y mouse desde una PC* en General, abrí `http://IP-DE-LA-PS5:8099/play` en Chrome o Edge en la PC y hacé clic. La página pasa a pantalla completa y manda cada tecla y movimiento del mouse a Control Hub por un WebSocket (puerto 8100), que los trata como un teclado y mouse USB: perfiles, teclas F, puntería 1:1 de GTA VI. Mantené Esc para recuperar el mouse. Viene apagado, porque cualquiera en tu red podría usarlo; una PC por vez. ([#8](https://github.com/coru182/PS5-Control-Hub/issues/8))

@@ -87,7 +87,7 @@ Sin juego abierto usa el perfil del menú de la PS5. Si el juego soporta teclado
 
 ## ¿Algo no anda?
 
-- **La página muestra tu dispositivo funcionando pero el juego no responde** → apagá tu DualSense (paso 4), o probá *Apagar mi DualSense cuando uso un volante o un mando* en General (nuevo en la v0.22, todavía en prueba).
+- **La página muestra tu dispositivo funcionando pero el juego no responde** → apagá tu DualSense (paso 4), o probá *Cambiar solo entre el volante o mando y mi DualSense* en General (todavía en prueba): el botón PS del DualSense vuelve a él, un botón del volante o el acelerador vuelve al volante.
 - **El teclado o el mouse dejaron de responder** → **F8**, o *Reconectar teclado y mouse* en la página.
 - **Primera vez en una consola nueva** → probá primero `ps5-control-hub-diag-vXXX.elf`. Solo lee y registra en `/data/ghostpad/gc_status.log`, nunca crea el mando virtual y se cierra a los 5 minutos.
 - **Cualquier otra cosa** → *Exportar diagnóstico* en la página de ajustes y adjuntalo en un [reporte en GitHub](https://github.com/coru182/PS5-Control-Hub/issues/new/choose).

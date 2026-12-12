@@ -2,6 +2,15 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## v0.24: switch between the wheel and the DualSense without a keyboard
+
+- The General setting is now ***Switch between the wheel or controller and my DualSense by itself*** (still a test, off by default). It works both ways:
+  - **Use the wheel (or controller):** Control Hub turns your DualSense off, as in v0.22.
+  - **Press the DualSense's PS button:** it turns back on and Control Hub pauses by itself (like F6), so the game uses the DualSense. No keyboard needed.
+  - **Press a wheel button or the gas pedal:** Control Hub comes back and turns the DualSense off again. Steering alone doesn't count, and for the first 1.5 s after the switch the wheel is ignored, so it doesn't bounce back.
+- Why not both at once: a PS5 game reads one controller per player, and while the real DualSense is on it's that one. Switching automatically is what the PS5 allows.
+- PC tests of the switching rules. **Not tested on console yet.**
+
 ## v0.23: keyboard and mouse from a PC, over the network
 
 - **Play with a PC's keyboard and mouse, nothing plugged into the PS5.** Turn on *Keyboard and mouse from a PC* under General, then open `http://PS5-IP:8099/play` in Chrome or Edge on the PC and click. The page goes full screen and sends every key and mouse move to Control Hub over a WebSocket (port 8100), which treats them like a USB keyboard and mouse: profiles, F-keys, GTA VI 1:1 aim. Hold Esc to get the mouse back. Off by default, because anyone on your network could use it; one PC at a time. ([#8](https://github.com/coru182/PS5-Control-Hub/issues/8))

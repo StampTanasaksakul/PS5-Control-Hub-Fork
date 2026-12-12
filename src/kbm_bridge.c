@@ -55,7 +55,7 @@
 #ifndef KBM_DIAG_ONLY
 #define KBM_DIAG_ONLY 0
 #endif
-#define KBM_VERSION "0.23"
+#define KBM_VERSION "0.24"
 
 extern void ghostpad_status_log(const char *fmt, ...);
 #define KLOG(...) ghostpad_status_log("[KBM] " __VA_ARGS__)
@@ -511,6 +511,7 @@ static int api_set_autostart(void *u, int on, char *msg, size_t n) {
 }
 
 static void ds_check_locked(void);   /* real DualSense off, below */
+static void ds_auto_resume_locked(void);
 
 /* ---------------------------------------------------------------- GTA VI */
 /* The game tells on foot / in a vehicle (read only, see kbm_gta6.c); the layer follows.
@@ -572,6 +573,7 @@ static void *inject_thread(void *unused) {
             if (g_rt.paused) {                    /* keep GTA VI raw aim off while the real DualSense plays */
                 pthread_mutex_lock(&g_lock);
                 int is_gta6 = !strcmp(g_rt.title, GTA6_TITLE_ID), hooks = g_cfg.game_hooks;
+                ds_auto_resume_locked();          /* v0.24: wheel pressed -> back from the DualSense */
                 pthread_mutex_unlock(&g_lock);
                 gta6_poll(mono_ns(), is_gta6, hooks);
                 gta6_set_wanted(0);
@@ -2073,7 +2075,13 @@ static void *watch_thread(void *unused) {
         if (g_pause_notify >= 0) {
             int on = g_pause_notify;
             g_pause_notify = -1;
-            if (on && f12_toggle_on())
+            if (on == 2)
+                NOTIFY("%s", kbm_tr("Control Hub: volviste al DualSense, volante en pausa. Toca un boton del volante o el acelerador para volver",
+                                    "Control Hub: back to your DualSense, wheel paused. Press a wheel button or the gas to switch back"));
+            else if (on == 3)
+                NOTIFY("%s", kbm_tr("Control Hub: de vuelta al volante, apagando el DualSense",
+                                    "Control Hub: back to the wheel, turning the DualSense off"));
+            else if (on && f12_toggle_on())
                 NOTIFY("%s", kbm_tr("Control Hub: teclado y mouse apagados, juega con tu DualSense. F12 = teclado y mouse otra vez",
                                     "Control Hub: keyboard & mouse off, play with your DualSense. F12 = keyboard & mouse again"));
             else if (on) NOTIFY("%s", kbm_tr("Control Hub: DualSense virtual apagado. Usa tu DualSense; F6 para volver (apaga antes el DualSense)",
@@ -2190,6 +2198,10 @@ static void net_connected(void *u, int on, const char *peer) {
 static KbmDsTracker g_ds;
 static uint64_t g_dsoff_req, g_dsoff_busy;
 static int g_dev_lines_logged, g_ds_noid_logged;
+/* v0.24 automatic switch: the DualSense was turned back on while the wheel/controller was
+ * playing -> pause (like F6). A deliberate wheel/controller press brings Control Hub back. */
+static int g_auto_paused, g_auto_rest_seen;
+static uint64_t g_auto_paused_ns;
 
 static void ds_line_locked(const char *line, const char *src) {
     if (!strstr(line, "DEVICE_")) return;
@@ -2199,6 +2211,12 @@ static void ds_line_locked(const char *line, const char *src) {
     }
     KbmDevEvent e;
     if (!kbm_dev_parse_klog(line, &e)) return;
+    if (!strcmp(src, "klog") && kbm_dev_is_real_added(&e) && g_cfg.ds_auto_off && !KBM_DIAG_ONLY &&
+        g_rt.vda && !g_rt.paused && (g_rt.wheel || g_pad.connected)) {
+        set_paused_locked(1, "DualSense turned back on");
+        g_auto_paused = 1; g_auto_rest_seen = 0; g_auto_paused_ns = mono_ns();
+        g_pause_notify = 2;
+    }
     if (kbm_ds_track(&g_ds, &e)) {
         KLOG("DEV real controller %s: 0x%llx (battery=%d subType=%d)%s, %d connected\n",
              e.event == KBM_DEV_ADDED ? "on" : "off", (unsigned long long)e.id, e.battery, e.subtype,
@@ -2258,6 +2276,20 @@ static void ds_check_locked(void) {
     }
     g_dsoff_req = id;
     KLOG("DEV ds_auto_off: asking to turn off 0x%llx\n", (unsigned long long)id);
+}
+
+/* Paused by the switch above: a deliberate wheel / controller press switches back. */
+static void ds_auto_resume_locked(void) {
+    if (!g_auto_paused) return;
+    if (!g_rt.paused) { g_auto_paused = 0; return; }       /* resumed some other way (F6, page) */
+    if (!g_cfg.ds_auto_off || (!g_rt.wheel && !g_pad.connected)) return;
+    if (mono_ns() - g_auto_paused_ns < 1500000000ull) return;   /* hands still on the wheel */
+    if (kbm_pad_at_rest(g_pad.buttons, g_pad.l2, g_pad.r2)) { g_auto_rest_seen = 1; return; }
+    if (!g_auto_rest_seen || !kbm_pad_deliberate(g_pad.buttons, g_pad.l2, g_pad.r2)) return;
+    g_auto_paused = 0;
+    kbm_ds_forget_done(&g_ds);                  /* the DualSense may be turned off again */
+    set_paused_locked(0, "wheel / controller pressed");
+    g_pause_notify = 3;
 }
 
 uint64_t kbm_bridge_take_dsoff(void) {
