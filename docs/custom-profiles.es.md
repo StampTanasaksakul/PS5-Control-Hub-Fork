@@ -39,6 +39,7 @@ Lo más fácil para hacer uno: exportá un perfil parecido, cambialo en un edito
 | `title_ids` | Hasta 8 Title IDs (`PPSA01234`, `CUSA01234`). El perfil se usa solo en esos juegos, salvo que en la página hayas elegido otro perfil para el juego. |
 | `mouse` | `camera` (mouse → stick derecho, por defecto) o `dpad` (el mouse mueve la cruceta, para menús). |
 | `sens` … `ads_pct` | Los mismos ajustes que los deslizadores. Si falta, valor por defecto. |
+| `wheel_boost` | Qué control del volante pulsa Cross (✕ / turbo) mientras este perfil esté activo: `0` = ✕ del volante (normal), `1` = palanca izquierda (L1) — la ✕ pasa a L1, `2` = palanca derecha (R1) — la ✕ pasa a R1, `3` = cualquiera de las dos palancas — la ✕ pasa a L1, `4` = pedal de embrague (la ✕ sigue funcionando). La clave vieja `wheel_swap: 1` se lee como `wheel_boost: 1`. |
 | `actions` | Hasta 64. Cada una: `ps5` = botones unidos con `+`; `pc` = hasta dos teclas; `layer` = `foot` (por defecto), `vehicle`, `bike`, `air` o `both` (todos los modos). |
 
 Botones de PS5: `CROSS CIRCLE SQUARE TRIANGLE L1 R1 L2 R2 L3 R3 OPTIONS TOUCHPAD PS DPAD_UP DPAD_DOWN DPAD_LEFT DPAD_RIGHT LS_UP LS_DOWN LS_LEFT LS_RIGHT`, más `MODE_TOGGLE` (a pie ↔ auto) y `MODE_CYCLE` (a pie → auto → bici → aire).

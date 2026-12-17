@@ -2,6 +2,10 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## v0.29: choose the wheel button for boost, per profile
+
+- **New per-profile option for the G923: *Wheel: button for ✕ (boost)* — a dropdown on the profile page.** `Wheel ✕ (normal)` leaves the wheel alone. `Left paddle (L1)` makes the left paddle press Cross (and the wheel's ✕ becomes L1); `Right paddle (R1)` does the same with the right paddle; `Both paddles` makes either paddle press Cross (wheel ✕ becomes L1); `Clutch pedal` makes the clutch also press Cross (the wheel's ✕ still works). Stored in the profile (`wheel_boost` in config.ini / custom profile JSON; the v0.28 key `wheel_swap` is still read as `wheel_boost: 1`). Tests of the shaping and the profile round trip.
+
 ## v0.26: the switch combo turns the DualSense off too
 
 - **Holding Create + Options to go back to the wheel now also turns the DualSense off**, whether or not *Switch … by itself* is ticked. No more holding the DualSense's PS button for 10 seconds. If Control Hub doesn't know the DualSense (it was on before Control Hub started), a notification says to turn it off by hand once; after that it's known.

@@ -243,6 +243,8 @@ int kbm_custom_load(KbmConfig *c, const char *json, size_t len, char *err, size_
         else if (!strcmp(k, "curve")) np.curve = (int)jnum(&j);
         else if (!strcmp(k, "invert_y")) np.invert_y = (int)jnum(&j);
         else if (!strcmp(k, "ads_pct")) np.ads_pct = (int)jnum(&j);
+        else if (!strcmp(k, "wheel_boost")) np.wheel_boost = (int)jnum(&j);
+        else if (!strcmp(k, "wheel_swap")) np.wheel_boost = (int)jnum(&j) ? 1 : 0;   /* v0.28 key, still read */
         else if (!strcmp(k, "no_auto_move")) no_auto_move = (int)jnum(&j);
         else if (!strcmp(k, "title_ids")) {
             int f2 = 1;
@@ -441,8 +443,8 @@ int kbm_profile_export(const KbmConfig *c, const KbmProfile *p, char *buf, size_
     }
     kbm_json_raw(&j, "]");
     kbm_json_fmt(&j, ",\n  \"mouse\": \"%s\",\n  \"sens\": %d,\n  \"yratio\": %d,\n  \"smooth_ms\": %d,\n  \"deadzone\": %d,\n"
-                 "  \"curve\": %d,\n  \"invert_y\": %d,\n  \"ads_pct\": %d,\n  \"no_auto_move\": true",
-                 p->mouse_dpad ? "dpad" : "camera", p->sens, p->yratio, p->smooth_ms, p->deadzone, p->curve, p->invert_y, p->ads_pct);
+                 "  \"curve\": %d,\n  \"invert_y\": %d,\n  \"ads_pct\": %d,\n  \"wheel_boost\": %d,\n  \"no_auto_move\": true",
+                 p->mouse_dpad ? "dpad" : "camera", p->sens, p->yratio, p->smooth_ms, p->deadzone, p->curve, p->invert_y, p->ads_pct, p->wheel_boost);
     if (p->notes && *p->notes) { kbm_json_raw(&j, ",\n  \"notes\": "); kbm_json_str(&j, p->notes); }
     if ((p->tips && *p->tips) || (p->tips_en && *p->tips_en)) {
         kbm_json_raw(&j, ",\n  \"tips\": {\"es\": "); kbm_json_str(&j, p->tips);

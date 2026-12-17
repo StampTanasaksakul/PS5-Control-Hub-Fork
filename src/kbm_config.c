@@ -22,7 +22,7 @@ static void copy_str(char *dst, size_t n, const char *src) {
 void kbm_profile_snapshot_defaults(KbmProfile *p) {
     KbmProfileDefaults *d = &p->def;
     d->sens = p->sens; d->yratio = p->yratio; d->smooth_ms = p->smooth_ms; d->deadzone = p->deadzone;
-    d->invert_y = p->invert_y; d->ads_pct = p->ads_pct; d->curve = p->curve;
+    d->invert_y = p->invert_y; d->ads_pct = p->ads_pct; d->curve = p->curve; d->wheel_boost = p->wheel_boost;
     memset(d->key, 0, sizeof(d->key));
     for (int i = 0; i < p->n; ++i) { d->key[i][0] = p->a[i].key[0]; d->key[i][1] = p->a[i].key[1]; }
 }
@@ -80,6 +80,7 @@ int kbm_profile_reset(KbmConfig *c, const char *id) {
     const KbmProfileDefaults *d = &p->def;
     p->sens = d->sens; p->yratio = d->yratio; p->smooth_ms = d->smooth_ms; p->deadzone = d->deadzone;
     p->invert_y = d->invert_y; p->ads_pct = d->ads_pct; p->curve = d->curve;
+    p->wheel_boost = d->wheel_boost;
     for (int i = 0; i < p->n; ++i) { p->a[i].key[0] = d->key[i][0]; p->a[i].key[1] = d->key[i][1]; }
     return 0;
 }
@@ -91,7 +92,7 @@ void kbm_profile_restore_builtin(KbmProfile *p) {
 int kbm_profile_modified(const KbmProfile *p) {
     const KbmProfileDefaults *d = &p->def;
     if (p->sens != d->sens || p->yratio != d->yratio || p->smooth_ms != d->smooth_ms || p->deadzone != d->deadzone || p->curve != d->curve ||
-        p->invert_y != d->invert_y || p->ads_pct != d->ads_pct) return 1;
+        p->invert_y != d->invert_y || p->ads_pct != d->ads_pct || p->wheel_boost != d->wheel_boost) return 1;
     for (int i = 0; i < p->n; ++i)
         if (p->a[i].key[0] != d->key[i][0] || p->a[i].key[1] != d->key[i][1]) return 1;
     return 0;
@@ -275,6 +276,7 @@ void kbm_profile_clamp(KbmProfile *p) {
     p->curve = clampi(p->curve, 0, 100);
     p->invert_y = p->invert_y ? 1 : 0;
     p->ads_pct = clampi(p->ads_pct, 25, 400);
+    p->wheel_boost = clampi(p->wheel_boost, 0, 4);
 }
 
 /* For each layer: a key bound by an action of that layer uses only those
@@ -438,6 +440,8 @@ int kbm_config_parse(KbmConfig *c, const char *text) {
             else if (!strcmp(k, "curve")) prof->curve = iv;
             else if (!strcmp(k, "invert_y")) prof->invert_y = iv;
             else if (!strcmp(k, "ads_pct")) prof->ads_pct = iv;
+            else if (!strcmp(k, "wheel_boost")) prof->wheel_boost = iv;
+            else if (!strcmp(k, "wheel_swap")) prof->wheel_boost = iv ? 1 : 0;   /* v0.28 key, still read */
             else if (!strncmp(k, "key.", 4)) {
                 KbmAction *a = kbm_profile_action(prof, k + 4);
                 if (!a) continue;
@@ -476,8 +480,8 @@ int kbm_config_write(const KbmConfig *c, char *buf, size_t n) {
     for (int i = 0; i < c->n_profiles; ++i) {
         const KbmProfile *p = &c->p[i];
         if (!kbm_profile_modified(p)) continue;
-        outf(&o, "\n[profile.%s]\nsens=%d\nyratio=%d\nsmooth_ms=%d\ndeadzone=%d\ncurve=%d\ninvert_y=%d\nads_pct=%d\n",
-             p->id, p->sens, p->yratio, p->smooth_ms, p->deadzone, p->curve, p->invert_y, p->ads_pct);
+        outf(&o, "\n[profile.%s]\nsens=%d\nyratio=%d\nsmooth_ms=%d\ndeadzone=%d\ncurve=%d\ninvert_y=%d\nads_pct=%d\nwheel_boost=%d\n",
+             p->id, p->sens, p->yratio, p->smooth_ms, p->deadzone, p->curve, p->invert_y, p->ads_pct, p->wheel_boost);
         for (int a = 0; a < p->n; ++a)
             outf(&o, "key.%s=%s,%s\n", p->a[a].id, kn(p->a[a].key[0]), kn(p->a[a].key[1]));
     }
@@ -526,8 +530,8 @@ static void profile_detail(KbmJson *j, const KbmProfile *p) {
     kbm_json_raw(j, ",\"title_ids\":[");
     for (int t = 0; t < p->n_tids; ++t) { if (t) jput(j, ','); kbm_json_str(j, p->tids[t]); }
     jput(j, ']');
-    kbm_json_fmt(j, ",\"sens\":%d,\"yratio\":%d,\"smooth_ms\":%d,\"deadzone\":%d,\"curve\":%d,\"invert_y\":%d,\"ads_pct\":%d,\"actions\":[",
-                 p->sens, p->yratio, p->smooth_ms, p->deadzone, p->curve, p->invert_y, p->ads_pct);
+    kbm_json_fmt(j, ",\"sens\":%d,\"yratio\":%d,\"smooth_ms\":%d,\"deadzone\":%d,\"curve\":%d,\"invert_y\":%d,\"ads_pct\":%d,\"wheel_boost\":%d,\"actions\":[",
+                 p->sens, p->yratio, p->smooth_ms, p->deadzone, p->curve, p->invert_y, p->ads_pct, p->wheel_boost);
     for (int a = 0; a < p->n; ++a) {
         char d[96];
         if (a) jput(j, ',');

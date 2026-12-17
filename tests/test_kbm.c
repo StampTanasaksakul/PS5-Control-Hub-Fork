@@ -799,7 +799,7 @@ static void test_logitech_wheel(void) {
     pr[0] = 0x02; assert(!kbm_wheel_parse(KBM_WHEEL_PS, pr, 64, 1, &w));
 
     /* shaping: car 720 on a 720 hardware range, 25% anti-deadzone */
-    KbmWheelCfg c = { 720, 180, 360, 25, 10, 1 };
+    KbmWheelCfg c = { 720, 180, 360, 25, 10, 1, 0 };
     KbmWheelRaw r; memset(&r, 0, sizeof(r)); r.steer = 32768;
     KbmPadState s;
     kbm_wheel_shape(&r, &c, KBM_LAYER_VEHICLE, 720, 1, &s);
@@ -819,6 +819,25 @@ static void test_logitech_wheel(void) {
     r.buttons = KBM_BTN_CROSS; r.steer = 0;
     kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s);   /* GTA on foot: buttons only */
     assert(s.buttons == KBM_BTN_CROSS && s.lx == 128 && s.l2 == 0 && s.r2 == 0);
+    c.boost = 1;                             /* left paddle -> Cross, wheel X -> L1 */
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_L1);
+    r.buttons = KBM_BTN_L1;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_CROSS);
+    c.boost = 2; r.buttons = KBM_BTN_CROSS;  /* right paddle -> Cross, wheel X -> R1 */
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_R1);
+    r.buttons = KBM_BTN_R1;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_CROSS);
+    c.boost = 3; r.buttons = KBM_BTN_R1;     /* either paddle -> Cross, wheel X -> L1 */
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_CROSS);
+    r.buttons = KBM_BTN_CROSS;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_L1);
+    c.boost = 4; r.buttons = 0; r.clutch = 0;  /* clutch pedal also presses Cross, wheel X unchanged */
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == 0);
+    r.clutch = 40000;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_CROSS);
+    r.buttons = KBM_BTN_CROSS; r.clutch = 0;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s); assert(s.buttons == KBM_BTN_CROSS);
+    c.boost = 0; r.buttons = 0;
     assert(kbm_wheel_degrees(&c, KBM_LAYER_AIR) == 360 && kbm_wheel_degrees(&c, KBM_LAYER_FOOT) == 720);
 
     /* Thrustmaster: T300 RS in PS4 position / T-GT II PC = PS4-style report, 0x60 commands; other b6xx are recorded */

@@ -39,6 +39,7 @@ The easiest way to make one: export a similar profile, change it in a text edito
 | `title_ids` | Up to 8 Title IDs (`PPSA01234`, `CUSA01234`). The profile is used automatically in those games, unless you chose another profile for the game on the page. |
 | `mouse` | `camera` (mouse → right stick, default) or `dpad` (mouse steps the D-pad, for menus). |
 | `sens` … `ads_pct` | Same settings as the sliders. Missing = default. |
+| `wheel_boost` | Which wheel control presses Cross (✕ / boost) while this profile is active: `0` = wheel ✕ (normal, default), `1` = left paddle (L1) — wheel ✕ becomes L1, `2` = right paddle (R1) — wheel ✕ becomes R1, `3` = either paddle — wheel ✕ becomes L1, `4` = clutch pedal (wheel ✕ still works). The old key `wheel_swap: 1` is still read as `wheel_boost: 1`. |
 | `actions` | Up to 64. Each: `ps5` = buttons joined with `+`; `pc` = up to two keys; `layer` = `foot` (default), `vehicle`, `bike`, `air` or `both` (every mode). |
 
 PS5 buttons: `CROSS CIRCLE SQUARE TRIANGLE L1 R1 L2 R2 L3 R3 OPTIONS TOUCHPAD PS DPAD_UP DPAD_DOWN DPAD_LEFT DPAD_RIGHT LS_UP LS_DOWN LS_LEFT LS_RIGHT`, plus `MODE_TOGGLE` (on foot ↔ car) and `MODE_CYCLE` (on foot → car → bike → air).

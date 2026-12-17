@@ -220,6 +220,21 @@ void kbm_wheel_shape(const KbmWheelRaw *r, const KbmWheelCfg *c, int layer, int 
     memset(o, 0, sizeof(*o));
     o->connected = 1;
     o->buttons = r->buttons;
+    if (c->boost) {   /* per-profile: which wheel control presses Cross (boost) */
+        const uint32_t b = o->buttons;
+        if (c->boost == 1) {          /* left paddle -> Cross, wheel X -> L1 */
+            if (b & KBM_BTN_CROSS) o->buttons = (o->buttons & ~KBM_BTN_CROSS) | KBM_BTN_L1;
+            if (b & KBM_BTN_L1)    o->buttons = (o->buttons & ~KBM_BTN_L1) | KBM_BTN_CROSS;
+        } else if (c->boost == 2) {   /* right paddle -> Cross, wheel X -> R1 */
+            if (b & KBM_BTN_CROSS) o->buttons = (o->buttons & ~KBM_BTN_CROSS) | KBM_BTN_R1;
+            if (b & KBM_BTN_R1)    o->buttons = (o->buttons & ~KBM_BTN_R1) | KBM_BTN_CROSS;
+        } else if (c->boost == 3) {   /* either paddle -> Cross, wheel X -> L1 */
+            if (b & KBM_BTN_CROSS) o->buttons = (o->buttons & ~KBM_BTN_CROSS) | KBM_BTN_L1;
+            if (b & (KBM_BTN_L1 | KBM_BTN_R1)) o->buttons = (o->buttons & ~(KBM_BTN_L1 | KBM_BTN_R1)) | KBM_BTN_CROSS;
+        } else if (c->boost == 4 && r->clutch > 32767) {   /* clutch pedal also presses Cross (wheel X unchanged) */
+            o->buttons |= KBM_BTN_CROSS;
+        }
+    }
     o->lx = o->ly = o->rx = o->ry = 128;
     if (r->buttons & KBM_BTN_L2) o->l2 = 255;
     if (r->buttons & KBM_BTN_R2) o->r2 = 255;

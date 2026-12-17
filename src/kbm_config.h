@@ -29,6 +29,7 @@ typedef struct {
 
 typedef struct {               /* what "Restore factory keys" goes back to */
     int sens, yratio, smooth_ms, deadzone, invert_y, ads_pct, curve;
+    int wheel_boost;
     uint8_t key[KBM_MAX_ACTIONS][2];
 } KbmProfileDefaults;
 
@@ -40,6 +41,7 @@ typedef struct {
     int sens, yratio, smooth_ms, deadzone, invert_y;
     int curve;            /* 0..100 small-movement boost (0 = linear) */
     int ads_pct;          /* sensitivity % while aiming (L2 held) */
+    int wheel_boost;      /* 0 = wheel X (default), 1 = left paddle (L1), 2 = right paddle (R1), 3 = both paddles, 4 = clutch pedal; which wheel control presses Cross (boost) while this profile is active */
     int builtin;          /* index into KBM_BUILTIN, -1 = custom profile that adds a new id */
     int custom;           /* loaded from /data/ps5-control-hub/profiles/<id>.json */
     uint8_t kind;         /* 0 game, 1 template, 2 PS5 menu */

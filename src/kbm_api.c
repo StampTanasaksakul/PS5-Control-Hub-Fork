@@ -238,6 +238,7 @@ int kbm_api_command(KbmApi *api, const char *path, const KbmQuery *q, char *out,
         get_int(q, "curve", &p->curve);
         get_int(q, "invert_y", &p->invert_y);
         get_int(q, "ads_pct", &p->ads_pct);
+        get_int(q, "wheel_boost", &p->wheel_boost);
         kbm_profile_clamp(p);
         api->config_changed(api->user);
         code = reply(out, n, 1, NULL, NULL, NULL);
