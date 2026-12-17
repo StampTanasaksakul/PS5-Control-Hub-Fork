@@ -220,6 +220,12 @@ void kbm_wheel_shape(const KbmWheelRaw *r, const KbmWheelCfg *c, int layer, int 
     memset(o, 0, sizeof(*o));
     o->connected = 1;
     o->buttons = r->buttons;
+    /* G923 swap: left paddle = Cross (boost/nitro), wheel X = L1 */
+    {
+        const uint32_t b = o->buttons;
+        if (b & KBM_BTN_CROSS) o->buttons = (o->buttons & ~KBM_BTN_CROSS) | KBM_BTN_L1;
+        if (b & KBM_BTN_L1)    o->buttons = (o->buttons & ~KBM_BTN_L1) | KBM_BTN_CROSS;
+    }
     o->lx = o->ly = o->rx = o->ry = 128;
     if (r->buttons & KBM_BTN_L2) o->l2 = 255;
     if (r->buttons & KBM_BTN_R2) o->r2 = 255;
