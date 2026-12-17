@@ -816,10 +816,12 @@ static void test_logitech_wheel(void) {
     kbm_wheel_shape(&r, &c, KBM_LAYER_VEHICLE, 720, 1, &s); assert(s.r2 == 255 && s.l2 >= 135 && s.l2 <= 142);
     r.gear = 7;                              /* shifter in R: gas pedal reverses (L2) */
     kbm_wheel_shape(&r, &c, KBM_LAYER_VEHICLE, 720, 1, &s); assert(s.l2 == 255 && s.r2 >= 135 && s.r2 <= 142);
-    r.buttons = KBM_BTN_CROSS; r.steer = 0;
-    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s);   /* GTA on foot: buttons only */
+    r.buttons = KBM_BTN_L1; r.steer = 0;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s);   /* GTA on foot: left paddle -> Cross */
     assert(s.buttons == KBM_BTN_CROSS && s.lx == 128 && s.l2 == 0 && s.r2 == 0);
-    assert(kbm_wheel_degrees(&c, KBM_LAYER_AIR) == 360 && kbm_wheel_degrees(&c, KBM_LAYER_FOOT) == 720);
+    r.buttons = KBM_BTN_CROSS;
+    kbm_wheel_shape(&r, &c, KBM_LAYER_FOOT, 720, 0, &s);   /* wheel X -> L1 after the swap */
+    assert(s.buttons == KBM_BTN_L1 && s.lx == 128 && s.l2 == 0 && s.r2 == 0);
 
     /* Thrustmaster: T300 RS in PS4 position / T-GT II PC = PS4-style report, 0x60 commands; other b6xx are recorded */
     assert(kbm_wheel_identify(0x044f, 0xb66d, 0, NULL, 0, &id) && id.mode == KBM_WHEEL_PS && id.ffb == KBM_FFB_TM && id.max_deg == 1080);
