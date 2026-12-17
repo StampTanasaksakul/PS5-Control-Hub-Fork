@@ -55,7 +55,6 @@
 #ifndef KBM_DIAG_ONLY
 #define KBM_DIAG_ONLY 0
 #endif
-#define KBM_VERSION "0.26"
 #define KBM_VERSION "0.27"
 
 extern void ghostpad_status_log(const char *fmt, ...);
