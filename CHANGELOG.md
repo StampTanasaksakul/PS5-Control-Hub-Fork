@@ -1,6 +1,9 @@
 # Changelog
 
 **English** · [Español](CHANGELOG.es.md)
+## v0.27: G923 left paddle as boost
+
+- **Logitech G923: Cross and the left paddle are swapped.** The wheel's ✕ and the left paddle (L1) exchange places before the virtual DualSense sees them: the left paddle becomes Cross (boost in a pad-only game) and the wheel's ✕ becomes L1. Local fork build for Burnout 3: Takedawn.
 
 ## v0.26: the switch combo turns the DualSense off too
 
