@@ -2,6 +2,10 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## v0.28: per-profile wheel button swap
+
+- **New per-profile option for the G923: *Wheel: swap ✕ and the left paddle (L1) in this profile*.** When it is ticked, the wheel's ✕ (Cross) and left paddle (L1) exchange places before the virtual DualSense sees them, so the left paddle presses Cross — a boost button in a pad-only driving game such as Burnout 3: Takedawn (PS5 homebrew port) — and the wheel's ✕ becomes L1. Off by default, so every other profile behaves as before. Stored in the profile (config.ini / custom profile JSON as `wheel_swap`); checkbox on the profile page. Tests of the shaping and the profile round trip.
+
 ## v0.26: the switch combo turns the DualSense off too
 
 - **Holding Create + Options to go back to the wheel now also turns the DualSense off**, whether or not *Switch … by itself* is ticked. No more holding the DualSense's PS button for 10 seconds. If Control Hub doesn't know the DualSense (it was on before Control Hub started), a notification says to turn it off by hand once; after that it's known.

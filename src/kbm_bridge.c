@@ -55,7 +55,7 @@
 #ifndef KBM_DIAG_ONLY
 #define KBM_DIAG_ONLY 0
 #endif
-#define KBM_VERSION "0.26"
+#define KBM_VERSION "0.28"
 
 extern void ghostpad_status_log(const char *fmt, ...);
 #define KLOG(...) ghostpad_status_log("[KBM] " __VA_ARGS__)
@@ -1517,7 +1517,8 @@ static void *wheel_thread(void *arg) {
     while (g_running && !g_stop_requested && !g_retake_req) {
         /* settings / vehicle changed: range and spring (between IN transfers) */
         pthread_mutex_lock(&g_lock);
-        KbmWheelCfg wc = { g_cfg.wheel_car, g_cfg.wheel_bike, g_cfg.wheel_air, g_cfg.wheel_adz, g_cfg.wheel_pedal_adz, g_cfg.wheel_reverse };
+        const KbmProfile *ap = kbm_config_profile_c(&g_cfg, g_rt.profile);
+        KbmWheelCfg wc = { g_cfg.wheel_car, g_cfg.wheel_bike, g_cfg.wheel_air, g_cfg.wheel_adz, g_cfg.wheel_pedal_adz, g_cfg.wheel_reverse, ap ? ap->wheel_swap : 0 };
         int ffb = g_cfg.wheel_ffb, spring = g_cfg.wheel_spring;
         int layer = g_engine.layer, has_layers = g_engine.map.has_layers;
         int axes_on = !(has_layers && g_engine.layer == KBM_LAYER_FOOT);

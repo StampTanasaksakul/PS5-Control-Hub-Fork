@@ -276,6 +276,7 @@ es: {
   w_ds:"Si acá se mueve pero el juego no responde, apagá tu DualSense (botón PS > Accesorios > tu control > Apagar): mientras está prendido, el juego le hace caso a él y no al volante. También podés activar «Cambiar solo entre el volante o mando y mi DualSense» en General.",
   wspring:"Resorte de centrado", wcar:"Giro en autos (de tope a tope)", wbike:"Giro en motos y bicis", wair:"Giro en aviones y helicópteros",
   wadz:"Anti zona muerta de la dirección", wpadz:"Anti zona muerta de los pedales", w_rev:"Palanca H en R: el acelerador va marcha atrás",
+  wheel_swap:"Volante: intercambiar ✕ y la palanca izquierda (L1) en este perfil",
   w_note:"Los juegos que no son GTA usan el giro de autos. Si al girar apenas el volante el auto ya dobla mucho, bajá la anti zona muerta; si hay que girar bastante antes de que doble, subila.",
   w_nomotor:"Este volante no tiene motor (o no aceptó los comandos): gira {deg}° y se centra con resortes. Los giros por vehículo más grandes que eso usan el volante entero.",
   w_angle:"Volante", w_gas:"Acelerador", w_brake:"Freno", w_clutch:"Embrague", w_gear:"Marcha", ref_note:"Para los botones que muestra el juego en pantalla, en el modo actual.",
@@ -358,6 +359,7 @@ en: {
   w_ds:"If it moves here but the game doesn't respond, turn your DualSense off (PS button > Accessories > your controller > Turn Off): while it's on, the game listens to it instead of the wheel. Or turn on «Switch between the wheel or controller and my DualSense by itself» under General.",
   wspring:"Centering spring", wcar:"Rotation in cars (lock to lock)", wbike:"Rotation on motorbikes and bicycles", wair:"Rotation in planes and helicopters",
   wadz:"Steering anti-deadzone", wpadz:"Pedal anti-deadzone", w_rev:"H-shifter in R: the gas pedal reverses",
+  wheel_swap:"Wheel: swap ✕ and the left paddle (L1) in this profile",
   w_note:"Games other than GTA use the car rotation. If a tiny turn of the wheel already steers a lot, lower the anti-deadzone; if you have to turn a fair bit before the car steers, raise it.",
   w_nomotor:"This wheel has no motor (or didn't take the commands): it turns {deg}° and centres with springs. Vehicle rotations larger than that use the whole wheel.",
   w_angle:"Wheel", w_gas:"Gas", w_brake:"Brake", w_clutch:"Clutch", w_gear:"Gear", ref_note:"For the buttons the game shows on screen, in the current mode.",
@@ -633,13 +635,15 @@ function renderConfig(){
     slider("smooth_ms",t("s_smooth"),4,60,1,p.smooth_ms," ms") +
     slider("deadzone",t("s_dz"),0,90,1,p.deadzone) +
     slider("curve",t("s_curve"),0,100,5,p.curve||0,"%") +
-    `<label class="check"><input type="checkbox" id="invert_y" ${p.invert_y?"checked":""}> ${esc(t("invert"))}</label>`;
+    `<label class="check"><input type="checkbox" id="invert_y" ${p.invert_y?"checked":""}> ${esc(t("invert"))}</label>` +
+    `<label class="check"><input type="checkbox" id="wheel_swap" ${p.wheel_swap?"checked":""}> ${esc(t("wheel_swap"))}</label>`;
   ["sens","yratio","ads_pct","smooth_ms","deadzone","curve"].forEach(k => {
     const el = $(k), o = $(k+"_o"), unit = o.textContent.replace(/^[0-9]+/,"");
     el.oninput = () => { o.textContent = el.value + unit; busy = true; };
     el.onchange = () => { busy = false; call("/api/profile", {id:p.id, [k]:el.value}); };
   });
   $("invert_y").onchange = e => call("/api/profile", {id:p.id, invert_y:e.target.checked?1:0});
+  $("wheel_swap").onchange = e => call("/api/profile", {id:p.id, wheel_swap:e.target.checked?1:0});
 
   const cap = S.runtime.capture;
   /* profiles with vehicle keys: group rows as Always / On foot / In vehicle */

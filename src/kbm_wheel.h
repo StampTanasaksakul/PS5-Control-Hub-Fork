@@ -72,6 +72,7 @@ typedef struct {
     int adz;               /* steering anti-deadzone, % of the stick (jumps past the game's dead zone) */
     int pedal_adz;         /* same for the pedals -> triggers */
     int shifter_reverse;   /* 1 = H-shifter in R: gas pedal = L2 (reverse), brake pedal = R2 */
+    int swap_lr;           /* 1 = swap Cross and the left paddle (L1): left paddle -> Cross (per-profile option) */
 } KbmWheelCfg;
 
 /* Lock-to-lock rotation for a layer (GTA: car / bike / aircraft; other games: car). */
